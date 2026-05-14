@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JEPA for Audio SSL - A 4-Week Reading and Coding Book</title>
+  <meta name="description" content="A first-principles JEPA curriculum and practical audio self-supervised learning blueprint.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0f14;
+      --surface: #111721;
+      --surface-2: #16202d;
+      --ink: #f4f1e8;
+      --body: #d8d5cb;
+      --muted: #a9b2bc;
+      --line: rgba(244, 241, 232, .14);
+      --line-strong: rgba(244, 241, 232, .24);
+      --cyan: #78d0ff;
+      --green: #bce784;
+      --rose: #ff9eb7;
+      --amber: #f0c36a;
+      --code: #090d12;
+      --max: 920px;
+      --side: 310px;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.72;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(120, 208, 255, .08), transparent 22rem),
+        linear-gradient(90deg, rgba(255, 158, 183, .05), transparent 34rem);
+      z-index: -1;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration-thickness: .08em;
+      text-underline-offset: .18em;
+    }
+
+    a:hover { color: #a7e0ff; }
+
+    p { margin: 0 0 1.15rem; }
+
+    p, li, td {
+      color: var(--body);
+    }
+
+    strong, b { color: var(--ink); }
+
+    .shell {
+      display: grid;
+      grid-template-columns: var(--side) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      border-right: 1px solid var(--line);
+      background: rgba(12, 15, 20, .92);
+      padding: 28px 22px;
+      font-family: var(--sans);
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 850;
+      letter-spacing: -.03em;
+      line-height: 1.08;
+    }
+
+    .brand span { color: var(--green); }
+
+    .meta {
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.5;
+      margin: 12px 0 24px;
+    }
+
+    nav {
+      display: grid;
+      gap: 3px;
+      font-size: .84rem;
+    }
+
+    nav a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-left: -9px;
+    }
+
+    nav a:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, .04);
+    }
+
+    main { min-width: 0; }
+
+    .hero {
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0)),
+        linear-gradient(90deg, rgba(120, 208, 255, .07), rgba(188, 231, 132, .035));
+      padding: 72px 52px 48px;
+    }
+
+    .hero-inner,
+    article {
+      max-width: var(--max);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-family: var(--sans);
+      font-size: .74rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 16px 0 18px;
+      max-width: 11ch;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: clamp(3rem, 7vw, 5.9rem);
+      font-weight: 880;
+      letter-spacing: -.055em;
+      line-height: .94;
+    }
+
+    .dek {
+      max-width: 800px;
+      color: #e5e1d7;
+      font-family: var(--sans);
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      line-height: 1.45;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .stat {
+      min-height: 120px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(17, 23, 33, .74);
+      padding: 15px;
+    }
+
+    .stat b {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.45rem;
+      letter-spacing: -.03em;
+      line-height: 1.05;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: .82rem;
+      line-height: 1.45;
+    }
+
+    article {
+      padding: 42px 52px 94px;
+    }
+
+    section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 24px;
+    }
+
+    section:last-child { border-bottom: 0; }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.08;
+    }
+
+    article > h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.35rem, 5vw, 3.7rem);
+      font-weight: 850;
+      letter-spacing: -.045em;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: clamp(2rem, 4vw, 3.15rem);
+      font-weight: 820;
+      letter-spacing: -.04em;
+    }
+
+    h3 {
+      margin: 34px 0 12px;
+      font-size: 1.45rem;
+      font-weight: 760;
+      letter-spacing: -.02em;
+    }
+
+    h4 {
+      margin: 24px 0 8px;
+      font-size: 1.05rem;
+      font-weight: 780;
+      letter-spacing: -.01em;
+    }
+
+    .lead {
+      color: #ebe8df;
+      font-family: var(--sans);
+      font-size: 1.08rem;
+      line-height: 1.62;
+    }
+
+    .note,
+    .callout {
+      margin: 22px 0;
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid var(--cyan);
+      border-radius: 8px;
+      background: rgba(22, 32, 45, .72);
+      padding: 16px 18px;
+      font-family: var(--sans);
+      font-size: .96rem;
+      line-height: 1.58;
+    }
+
+    .callout strong,
+    .note strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .warn { border-left-color: var(--amber); }
+    .rose { border-left-color: var(--rose); }
+    .green { border-left-color: var(--green); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin: 22px 0;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(17, 23, 33, .64);
+      padding: 18px;
+    }
+
+    .panel h3,
+    .panel h4 {
+      margin-top: 0;
+    }
+
+    ul,
+    ol {
+      padding-left: 1.25rem;
+      margin-top: .4rem;
+      margin-bottom: 1.3rem;
+    }
+
+    li { margin: .35rem 0; }
+
+    .compact li { margin: .18rem 0; }
+
+    code {
+      border: 1px solid rgba(120, 208, 255, .18);
+      border-radius: 5px;
+      background: rgba(120, 208, 255, .09);
+      color: #dff4ff;
+      font-family: var(--mono);
+      font-size: .9em;
+      padding: .08em .32em;
+    }
+
+    pre {
+      overflow: auto;
+      margin: 18px 0 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--code);
+      padding: 18px;
+      line-height: 1.48;
+    }
+
+    pre code {
+      border: 0;
+      background: transparent;
+      color: #dce8f8;
+      padding: 0;
+      font-size: .86rem;
+    }
+
+    .math-block,
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .math-block {
+      margin: 18px 0 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .035);
+      padding: 14px 12px;
+    }
+
+    .katex {
+      font-size: 1.04em;
+    }
+
+    .diagram {
+      overflow: auto;
+      margin: 26px 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0d1219;
+      padding: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0 26px;
+      display: block;
+      overflow-x: auto;
+      font-family: var(--sans);
+      font-size: .9rem;
+      line-height: 1.48;
+    }
+
+    th,
+    td {
+      min-width: 150px;
+      border: 1px solid var(--line);
+      padding: 10px 11px;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--ink);
+      background: rgba(255, 255, 255, .055);
+      font-weight: 760;
+      text-align: left;
+    }
+
+    .source-list li {
+      word-break: break-word;
+      margin-bottom: .55rem;
+    }
+
+    .source-list a {
+      font-family: var(--sans);
+      font-size: .9rem;
+    }
+
+    .noscript {
+      margin: 0;
+      border-bottom: 1px solid var(--line);
+      background: #171207;
+      color: #f0d7a0;
+      padding: 10px 18px;
+      font-family: var(--sans);
+      font-size: .88rem;
+    }
+
+    @media (max-width: 1020px) {
+      .shell { grid-template-columns: 260px minmax(0, 1fr); }
+      aside { padding: 22px 18px; }
+      .hero,
+      article {
+        padding-left: 30px;
+        padding-right: 30px;
+      }
+      .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      body { font-size: 17px; }
+      .shell { display: block; }
+      aside {
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 10px;
+      }
+      .hero {
+        padding-top: 46px;
+      }
+      .hero,
+      article {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .hero h1 { max-width: 12ch; }
+      .hero-grid,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      th,
+      td {
+        min-width: 220px;
+      }
+    }
+
+    @media print {
+      :root { color-scheme: light; }
+      body {
+        background: #fff;
+        color: #111;
+      }
+      body::before,
+      aside {
+        display: none;
+      }
+      .shell { display: block; }
+      .hero,
+      article {
+        padding: 24px;
+      }
+      p,
+      li,
+      td,
+      .lead,
+      .dek {
+        color: #222;
+      }
+      a { color: #0645ad; }
+      .panel,
+      .note,
+      .callout,
+      .math-block,
+      pre,
+      .diagram {
+        background: #fff;
+        border-color: #bbb;
+      }
+    }
+  </style>
+</head>
+<body>
+  <noscript><p class="noscript">Math is written as LaTeX and rendered with KaTeX when JavaScript is available.</p></noscript>
+  <div class="shell">
+    <aside>
+      <p class="brand">JEPA for <span>Audio SSL</span></p>
+      <p class="meta">A first-principles reading and coding book for building a small, inspectable audio self-supervised learner.</p>
+      <nav aria-label="Table of contents">
+        <a href="#1-why-jepa-exists">1. Why JEPA exists</a>
+        <a href="#2-the-ssl-map">2. The SSL map</a>
+        <a href="#3-the-first-principles-math">3. First-principles math</a>
+        <a href="#4-collapse-and-why-jepa-is-subtle">4. Collapse</a>
+        <a href="#5-paper-walkthroughs">5. Paper walkthroughs</a>
+        <a href="#6-translating-jepa-to-audio">6. Translating to audio</a>
+        <a href="#7-four-week-curriculum">7. Four-week curriculum</a>
+        <a href="#8-implementation-blueprint">8. Implementation blueprint</a>
+        <a href="#9-evaluation-and-ablations">9. Evaluation and ablations</a>
+        <a href="#10-build-our-own-jepa-style-ssl-for-audio">10. Build Audio-JEPA</a>
+        <a href="#sources-and-reading-links">Sources and reading links</a>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="hero-inner">
+          <div class="eyebrow">Joint-Embedding Predictive Architectures to Audio SSL</div>
+          <h1>Learn JEPA by building an audio pretrainer.</h1>
+          <p class="dek">A four-week technical book: derive the objective, understand collapse, read the key papers, and turn the idea into a small static, reproducible audio self-supervised learning project.</p>
+          <div class="hero-grid" aria-label="Book summary">
+            <div class="stat"><b>4 weeks</b><span>daily reading, math, coding labs, and weekend checkpoints</span></div>
+            <div class="stat"><b>10+ papers</b><span>JEPA lineage plus speech and audio SSL bridges</span></div>
+            <div class="stat"><b>1 system</b><span>waveform to log-mel patches to masks to EMA targets</span></div>
+            <div class="stat"><b>0 fake scores</b><span>evaluation templates without invented benchmark claims</span></div>
+          </div>
+        </div>
+      </header>
+
+      <article>
+        <h1>JEPA for Audio SSL</h1>
+        <p class="lead">This is a single-page book for learning Joint-Embedding Predictive Architectures from first principles, then adapting the idea to audio self-supervised learning. It assumes you already know transformer basics, tokenization, and the broad shape of audio front ends, but want stronger research intuition and a concrete implementation path.</p>
+
+        <div class="callout green">
+          <strong>Scope of the design.</strong>
+          The Audio-JEPA system described here is a principled adaptation of I-JEPA/V-JEPA mechanics to audio. It is not presented as a published benchmark result, and it does not claim that a canonical official paper named exactly "Audio JEPA" exists.
+        </div>
+
+        <section id="1-why-jepa-exists">
+          <h2>1. Why JEPA Exists</h2>
+          <p>Self-supervised learning needs a pretext task that forces useful structure into a representation without requiring human labels. The task should be difficult enough to require understanding, but not so literal that the model spends its capacity on irrelevant detail. JEPA is best understood as a reaction to two common extremes.</p>
+          <p>Contrastive methods such as CPC and wav2vec distinguish a true future or paired sample from negatives. They can work extremely well, but the training signal depends on negative sampling, batch composition, temperature, and the definition of "different." Generative masked models such as MAE reconstruct pixels, spectrogram bins, or waveform samples. They avoid representation collapse, but the target may reward low-level texture over semantic abstraction.</p>
+          <p>JEPA's core answer is compact: predict the representation of hidden or future data, not the raw data itself.</p>
+
+          <div class="math-block">\[
+            s_x = E_\theta(x_{\text{context}}), \qquad
+            s_y = E_{\bar\theta}(y_{\text{target}}), \qquad
+            \hat{s}_y = P_\phi(s_x, p_y)
+          \]</div>
+          <div class="math-block">\[
+            \mathcal{L}_{\text{JEPA}} =
+            d\left(\hat{s}_y, \operatorname{sg}(s_y)\right)
+          \]</div>
+
+          <p>Here \(E_\theta\) is the online context encoder, \(E_{\bar\theta}\) is the slowly updated target encoder, \(P_\phi\) is the predictor, \(p_y\) is target-position information, and \(\operatorname{sg}\) means stop-gradient.</p>
+          <p>For audio, this distinction matters. Waveform and spectrogram reconstruction can reward phase detail, microphone response, room coloration, compression artifacts, and background hiss. A representation-space prediction task can instead put pressure on phonetic content, speaker state, prosody, acoustic events, rhythm, timbre, scene context, and long-range temporal continuity.</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Model should preserve</th>
+                <th>Model can often ignore</th>
+                <th>Why this matters for audio SSL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Speech units, speaker cues, event identity, rhythm, onset structure, broad spectral envelope</td>
+                <td>Exact phase, sensor noise, tiny local interpolation cues, irrelevant gain differences</td>
+                <td>Downstream tasks usually need stable factors, not sample-perfect reconstruction.</td>
+              </tr>
+              <tr>
+                <td>Temporal dependencies across syllables, musical phrases, environmental event sequences</td>
+                <td>Single-bin spectrogram texture when it can be recovered from neighbors</td>
+                <td>Structured masks should force prediction from context, not local smoothing.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="note">
+            <strong>Working intuition.</strong>
+            Generative SSL asks, "what exactly was behind the mask?" JEPA asks, "what latent state must be true behind the mask, given the visible context?"
+          </div>
+        </section>
+
+        <section id="2-the-ssl-map">
+          <h2>2. The SSL Map</h2>
+          <p>JEPA is easier to reason about if you place it among nearby objectives. The families below are not enemies; in practice, they supply baselines, implementation tricks, and evaluation checks for each other.</p>
+
+          <h3>Contrastive Predictive Learning</h3>
+          <p>CPC predicts future latent states from past context and contrasts the correct future against negatives:</p>
+          <div class="math-block">\[
+            \mathcal{L}_{\text{NCE}} =
+            -\log
+            \frac{\exp(\operatorname{sim}(c_t,z_{t+k})/\tau)}
+            {\sum_j \exp(\operatorname{sim}(c_t,z_j)/\tau)}
+          \]</div>
+          <p>The numerator rewards compatibility between context and the true future. The denominator creates repulsion from negatives. This is useful, but it makes training sensitive to how negatives are chosen. In audio, negatives can be accidentally easy, accidentally false, or biased toward recording conditions.</p>
+
+          <h3>Generative Masked Modeling</h3>
+          <p>MAE-style methods hide patches and reconstruct raw targets:</p>
+          <div class="math-block">\[
+            \mathcal{L}_{\text{MAE}} = \|x_M-\hat{x}_M\|_2^2
+          \]</div>
+          <p>This prevents trivial collapse because a constant representation cannot reconstruct diverse inputs. The tradeoff is that the model may learn to fill spectrogram texture rather than encode transferable structure. A masked spectrogram autoencoder is still a mandatory baseline for Audio-JEPA because it answers a direct question: does latent prediction improve representation quality compared with reconstruction?</p>
+
+          <h3>Bootstrap Joint Embedding</h3>
+          <p>BYOL and SimSiam teach the mechanics that JEPA borrows: online branch, target branch, predictor asymmetry, stop-gradient, and sometimes EMA.</p>
+          <div class="math-block">\[
+            \mathcal{L}_{\text{BYOL}} =
+            \left\|q_\theta(z_\theta(v_1)) -
+            \operatorname{sg}(z_\xi(v_2))\right\|_2^2
+          \]</div>
+          <p>BYOL is mostly an invariance learner between augmented views. JEPA is a predictive learner between context and target regions. The mechanism overlaps, but the learning problem is different.</p>
+
+          <h3>JEPA</h3>
+          <p>JEPA combines the predictive spirit of CPC, the representation-space target of BYOL/data2vec-style teachers, and the masking/task design pressure of MAE:</p>
+          <div class="math-block">\[
+            \mathcal{L} =
+            \sum_{i\in T}
+            \left\|
+              P_\phi(E_\theta(x_C),p_i) -
+              \operatorname{sg}(E_{\bar\theta}(x)_i)
+            \right\|
+          \]</div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Family</th>
+                <th>Target</th>
+                <th>Main risk</th>
+                <th>Audio baseline to run</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Contrastive predictive</td>
+                <td>True latent future among negatives</td>
+                <td>Negative sampling drives the task</td>
+                <td>CPC or wav2vec-style contrastive objective</td>
+              </tr>
+              <tr>
+                <td>Masked reconstruction</td>
+                <td>Raw waveform, pixels, or log-mel bins</td>
+                <td>Capacity spent on local detail</td>
+                <td>AudioMAE or masked spectrogram modeling</td>
+              </tr>
+              <tr>
+                <td>Bootstrap embedding</td>
+                <td>Augmented-view representation</td>
+                <td>Collapse or shortcut invariances</td>
+                <td>BYOL-A-like two-view baseline</td>
+              </tr>
+              <tr>
+                <td>JEPA-style latent prediction</td>
+                <td>Teacher representation of hidden region</td>
+                <td>Easy masks, collapse, predictor shortcuts</td>
+                <td>Audio-JEPA prototype in this book</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="3-the-first-principles-math">
+          <h2>3. The First-Principles Math</h2>
+          <p>Let \(x\) be an input sample: an image, a video clip, or an audio spectrogram. A masking process samples context indices \(C\) and target indices \(T\). The context encoder receives only visible context. The target encoder receives the full input or target region and produces latent targets.</p>
+
+          <div class="math-block">\[
+            C,T \sim \mathcal{M}(x), \qquad
+            z_C = E_\theta(x_C), \qquad
+            h_T = E_{\bar\theta}(x)_T
+          \]</div>
+
+          <p>The predictor receives context features plus target-position/query information:</p>
+
+          <div class="math-block">\[
+            \hat{h}_T = P_\phi(z_C,p_T)
+          \]</div>
+
+          <p>The empirical risk over a batch is:</p>
+
+          <div class="math-block">\[
+            \mathcal{L}(\theta,\phi) =
+            \mathbb{E}_{x,C,T}
+            \left[
+              \frac{1}{|T|}
+              \sum_{i\in T}
+              d\left(\hat{h}_i,\operatorname{sg}(h_i)\right)
+            \right]
+          \]</div>
+
+          <p>Only \(\theta\) and \(\phi\) receive gradients from this loss. The target encoder parameters \(\bar\theta\) are updated by exponential moving average after the optimizer step:</p>
+
+          <div class="math-block">\[
+            \bar\theta_t =
+            m_t\bar\theta_{t-1} + (1-m_t)\theta_t
+          \]</div>
+
+          <p>Unrolling the recursion shows the teacher is a temporal ensemble of earlier online networks:</p>
+
+          <div class="math-block">\[
+            \bar\theta_t =
+            m^t\bar\theta_0 +
+            (1-m)\sum_{k=1}^{t}m^{t-k}\theta_k
+          \]</div>
+
+          <p>When \(m=0.99\), the rough averaging window is \(1/(1-m)=100\) steps. When \(m=0.999\), it is roughly 1000 steps. Larger momentum gives steadier targets, but can make the teacher slow to follow useful changes early in training.</p>
+
+          <h3>Shape Ledger for Audio</h3>
+          <p>A shape ledger catches many JEPA bugs before training. A minimal log-mel pipeline might use one-second 16 kHz clips, 80 mel bins, a 25 ms window, and a 10 ms hop. The exact frame count depends on padding and STFT settings, so implementation should test it rather than assume it.</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Example shape</th>
+                <th>Implementation invariant</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Waveform</td>
+                <td>\([B,T]\)</td>
+                <td>Mono, fixed duration after crop/pad, finite values.</td>
+              </tr>
+              <tr>
+                <td>Log-mel</td>
+                <td>\([B,F,L]\)</td>
+                <td>\(F=n_{\text{mels}}\); normalize per clip or with train-set stats.</td>
+              </tr>
+              <tr>
+                <td>Patch grid</td>
+                <td>\([B,H_p,W_p,D]\)</td>
+                <td>Patch size divides padded spectrogram dimensions.</td>
+              </tr>
+              <tr>
+                <td>Token sequence</td>
+                <td>\([B,N,D]\)</td>
+                <td>\(N=H_pW_p\); positional ids map back to 2D locations.</td>
+              </tr>
+              <tr>
+                <td>Context tokens</td>
+                <td>\([B,N_C,D]\)</td>
+                <td>Context and target masks are logged and visualized.</td>
+              </tr>
+              <tr>
+                <td>Target embeddings</td>
+                <td>\([B,N_T,D]\)</td>
+                <td>Gathered from no-grad teacher output using target indices.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Energy-Based Interpretation</h3>
+          <p>LeCun frames JEPA as an energy-based model. Compatible pairs should have low energy; incompatible pairs should have high energy.</p>
+          <div class="math-block">\[
+            E_w(x,y,z) =
+            D\left(E_y(y), P(E_x(x),z)\right)
+          \]</div>
+          <div class="math-block">\[
+            F_w(x,y) = \min_z E_w(x,y,z)
+          \]</div>
+          <p>For audio, \(z\) can be read as latent uncertainty. Many future waveforms may be compatible with the same semantic state. JEPA does not need to generate every possible waveform; it learns a compatibility function in representation space.</p>
+        </section>
+
+        <section id="4-collapse-and-why-jepa-is-subtle">
+          <h2>4. Collapse and Why JEPA Is Subtle</h2>
+          <p>A naive joint-embedding loss has a trivial solution:</p>
+          <div class="math-block">\[
+            E_\theta(x)=c,\qquad
+            E_{\bar\theta}(y)=c,\qquad
+            P_\phi(c)=c
+            \Rightarrow
+            \mathcal{L}=0
+          \]</div>
+          <p>This is representation collapse. The loss is low, but the embedding contains no useful information. JEPA-style systems reduce collapse risk through a set of interacting choices rather than a single magic ingredient.</p>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>Mechanisms</h3>
+              <ul class="compact">
+                <li>Predictor asymmetry on the online/context path.</li>
+                <li>Stop-gradient on the target embedding.</li>
+                <li>EMA target encoder that changes slowly.</li>
+                <li>Mask design that requires non-trivial prediction.</li>
+                <li>Layer normalization, projection heads, and stable optimization.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>Diagnostics</h3>
+              <ul class="compact">
+                <li>Embedding standard deviation by dimension.</li>
+                <li>Covariance off-diagonal magnitude.</li>
+                <li>Effective rank and singular entropy.</li>
+                <li>Nearest-neighbor diversity.</li>
+                <li>Downstream probe and retrieval quality.</li>
+              </ul>
+            </div>
+          </div>
+
+          <p>VICReg is useful even if you do not use it as a training loss. Its decomposition tells you what to measure:</p>
+          <div class="math-block">\[
+            \mathcal{L}_{\text{VICReg}} =
+            \lambda s(Z,Z') +
+            \mu[v(Z)+v(Z')] +
+            \nu[c(Z)+c(Z')]
+          \]</div>
+          <p>The variance term asks whether dimensions are alive. The covariance term asks whether dimensions are redundant. Effective rank asks whether the representation uses a broad subspace or collapses into a narrow cone.</p>
+          <div class="math-block">\[
+            p_i = \frac{\sigma_i}{\sum_j \sigma_j}, \qquad
+            r_{\text{eff}} = \exp\left(-\sum_i p_i\log p_i\right)
+          \]</div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Symptom</th>
+                <th>Likely cause</th>
+                <th>Practical response</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>JEPA loss falls, probe stays near random</td>
+                <td>Task is too easy, target too local, or predictor is solving geometry</td>
+                <td>Use larger structured masks, reduce predictor capacity, evaluate retrieval examples.</td>
+              </tr>
+              <tr>
+                <td>Embedding std approaches zero</td>
+                <td>Collapse</td>
+                <td>Check stop-gradient, EMA update order, normalization, LR, and target branch gradients.</td>
+              </tr>
+              <tr>
+                <td>High train stability, poor robustness</td>
+                <td>Model learned nuisance factors</td>
+                <td>Add gain/noise/time-shift tests and compare with AudioMAE/BYOL-A-like baselines.</td>
+              </tr>
+              <tr>
+                <td>Structured masks worse than random masks</td>
+                <td>Mask scale mismatched to dataset or too hard early</td>
+                <td>Start with mixed masks and schedule toward larger blocks.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="5-paper-walkthroughs">
+          <h2>5. Paper Walkthroughs</h2>
+          <p>The point of the reading list is not to memorize paper names. Each paper contributes one design pressure to the Audio-JEPA prototype.</p>
+
+          <h3>CPC: Representation Learning with Contrastive Predictive Coding</h3>
+          <p>CPC encodes a sequence into latent states \(z_t\), summarizes past states into context \(c_t\), then predicts future latent states by contrasting the true future against negatives.</p>
+          <div class="math-block">\[
+            z_t=g_{\text{enc}}(x_t),\qquad
+            c_t=g_{\text{ar}}(z_{\le t})
+          \]</div>
+          <p>For audio, CPC is the conceptual ancestor of wav2vec. It teaches the predictive part of JEPA: useful representations can emerge by predicting what comes next in latent space. Its limitation is the contrastive machinery: negatives, temperature, batch composition, and easy local cues can all shape the representation.</p>
+
+          <h3>wav2vec and wav2vec 2.0</h3>
+          <p>wav2vec made CPC-style audio SSL practical. wav2vec 2.0 takes raw waveform, uses a CNN feature encoder, masks latent frames, passes them through a Transformer context network, and predicts quantized latent targets with a contrastive loss.</p>
+          <p>The JEPA adaptation is direct: keep the masked latent prediction skeleton, but replace contrastive quantized targets with EMA teacher representations. This removes negative sampling and quantizer dependence, but it raises the burden on collapse diagnostics and ablation discipline.</p>
+
+          <h3>HuBERT</h3>
+          <p>HuBERT predicts discovered hidden-unit labels for masked speech frames. It works because speech contains latent units, including phoneme-like and subphonetic structure, that can be discovered iteratively. For Audio-JEPA, HuBERT is both an inspiration and a warning. The inspiration: masked prediction over speech is effective. The warning: discrete pseudo-labels bake in clustering bias.</p>
+
+          <h3>BYOL</h3>
+          <p>BYOL showed that negative-free SSL can work with online and target networks, a predictor, stop-gradient, and an EMA target update.</p>
+          <div class="math-block">\[
+            \xi \leftarrow \tau\xi+(1-\tau)\theta
+          \]</div>
+          <p>JEPA inherits this recipe, but changes the learning problem from augmented-view matching to context-target prediction. For audio, a BYOL-A-like baseline is useful because it asks whether simple augmentation invariance is already enough for the downstream factors you care about.</p>
+
+          <h3>SimSiam</h3>
+          <p>SimSiam shows that predictor asymmetry and stop-gradient can avoid collapse in some settings even without EMA. For Audio-JEPA it is a useful minimal baseline: train the same architecture with a stop-gradient target but no moving-average teacher, then compare collapse metrics and probe quality.</p>
+
+          <h3>MAE</h3>
+          <p>MAE hides image patches and reconstructs pixels. It is the cleanest contrast to JEPA. MAE asks the model to reconstruct low-level data. JEPA asks the model to predict latent target states. For audio, an AudioMAE-style baseline tells you whether latent prediction actually improves representation quality compared with spectrogram reconstruction.</p>
+
+          <h3>data2vec</h3>
+          <p>data2vec is one of the most important bridges to Audio-JEPA. It trains a student to predict teacher representations across modalities. It is not always branded as JEPA, but the connection is direct: masked input, teacher targets, and latent prediction.</p>
+
+          <h3>I-JEPA</h3>
+          <p>I-JEPA is the clean image instantiation. It uses a ViT context encoder, an EMA target encoder, and a predictor. The target consists of image block embeddings, not pixels. A major lesson is mask design: target blocks should be large enough that the model cannot solve the task using local texture interpolation.</p>
+          <div class="math-block">\[
+            \mathcal{L}_{\text{I-JEPA}} =
+            \frac{1}{M}\sum_i\sum_{j\in B_i}
+            \left\|\hat{s}^{(i)}_{y,j} -
+            \operatorname{sg}(s_{y,j})\right\|_2^2
+          \]</div>
+          <p>For audio, this maps to semantically meaningful targets: time spans, time-frequency blocks, or multi-scale patches large enough to require phonetic, event, prosodic, or rhythmic context.</p>
+
+          <h3>MC-JEPA</h3>
+          <p>MC-JEPA jointly learns motion and content features. The audio analogue is a model that learns both what is sounding and how it evolves: speaker, content, instrument, or event identity on one side; rhythm, prosody, onsets, and dynamics on the other.</p>
+
+          <h3>V-JEPA</h3>
+          <p>V-JEPA extends JEPA to video by predicting latent representations of masked spatiotemporal regions. Its most transferable lesson is structured masking. V-JEPA does not randomly remove isolated pixels; it masks coherent blocks so the model must infer meaningful missing structure.</p>
+          <div class="math-block">\[
+            \mathcal{L}_{\text{V-JEPA}} =
+            \frac{1}{|M|}\sum_{i\in M}
+            \left\|
+              P_\phi(E_\theta(x_{\text{visible}}),p_i) -
+              \operatorname{sg}(E_{\bar\theta}(x)_i)
+            \right\|_1
+          \]</div>
+          <p>The audio analogue is full-frequency temporal spans, spectro-temporal rectangles, and masks repeated across scales so local leakage cannot solve the task.</p>
+
+          <h3>V-JEPA 2</h3>
+          <p>V-JEPA 2 points beyond classification toward action-conditioned latent prediction and planning. For audio work, the analogous long-term direction is an audio world model: predict future latent acoustic state, condition on dialogue or actions, and expose hidden features for emotion, non-vocal events, speaker state, and environment.</p>
+        </section>
+
+        <section id="6-translating-jepa-to-audio">
+          <h2>6. Translating JEPA to Audio</h2>
+          <div class="diagram">
+            <svg width="900" height="360" viewBox="0 0 900 360" role="img" aria-label="Audio JEPA architecture">
+              <defs>
+                <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L8,3 z" fill="#78d0ff"></path>
+                </marker>
+                <marker id="arrow-rose" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L8,3 z" fill="#ff9eb7"></path>
+                </marker>
+              </defs>
+              <rect x="20" y="35" width="135" height="66" rx="8" fill="#172033" stroke="#33445f"></rect>
+              <text x="87" y="63" text-anchor="middle" fill="#f4f1e8" font-size="15" font-family="Inter, sans-serif">Waveform</text>
+              <text x="87" y="84" text-anchor="middle" fill="#a9b2bc" font-size="12" font-family="Inter, sans-serif">16 kHz mono</text>
+
+              <rect x="200" y="35" width="145" height="66" rx="8" fill="#172033" stroke="#33445f"></rect>
+              <text x="272" y="63" text-anchor="middle" fill="#f4f1e8" font-size="15" font-family="Inter, sans-serif">Log-mel</text>
+              <text x="272" y="84" text-anchor="middle" fill="#a9b2bc" font-size="12" font-family="Inter, sans-serif">F x L grid</text>
+
+              <rect x="392" y="35" width="162" height="66" rx="8" fill="#172033" stroke="#33445f"></rect>
+              <text x="473" y="63" text-anchor="middle" fill="#f4f1e8" font-size="15" font-family="Inter, sans-serif">Patch + mask</text>
+              <text x="473" y="84" text-anchor="middle" fill="#a9b2bc" font-size="12" font-family="Inter, sans-serif">context C, target T</text>
+
+              <rect x="652" y="20" width="205" height="84" rx="8" fill="#12231c" stroke="#607e52"></rect>
+              <text x="754" y="55" text-anchor="middle" fill="#f4f1e8" font-size="15" font-family="Inter, sans-serif">Online encoder</text>
+              <text x="754" y="78" text-anchor="middle" fill="#a9b2bc" font-size="12" font-family="Inter, sans-serif">visible context only</text>
+
+              <rect x="652" y="147" width="205" height="84" rx="8" fill="#251925" stroke="#765078"></rect>
+              <text x="754" y="182" text-anchor="middle" fill="#f4f1e8" font-size="15" font-family="Inter, sans-serif">EMA target encoder</text>
+              <text x="754" y="205" text-anchor="middle" fill="#a9b2bc" font-size="12" font-family="Inter, sans-serif">full input, no grad</text>
+
+              <rect x="392" y="265" width="190" height="66" rx="8" fill="#221f13" stroke="#777052"></rect>
+              <text x="487" y="293" text-anchor="middle" fill="#f4f1e8" font-size="15" font-family="Inter, sans-serif">Predictor</text>
+              <text x="487" y="314" text-anchor="middle" fill="#a9b2bc" font-size="12" font-family="Inter, sans-serif">target queries</text>
+
+              <line x1="155" y1="68" x2="200" y2="68" stroke="#78d0ff" stroke-width="2" marker-end="url(#arrow)"></line>
+              <line x1="345" y1="68" x2="392" y2="68" stroke="#78d0ff" stroke-width="2" marker-end="url(#arrow)"></line>
+              <line x1="554" y1="64" x2="652" y2="61" stroke="#78d0ff" stroke-width="2" marker-end="url(#arrow)"></line>
+              <line x1="554" y1="88" x2="652" y2="188" stroke="#ff9eb7" stroke-width="2" marker-end="url(#arrow-rose)"></line>
+              <line x1="652" y1="86" x2="582" y2="270" stroke="#78d0ff" stroke-width="2" marker-end="url(#arrow)"></line>
+              <line x1="652" y1="190" x2="582" y2="300" stroke="#ff9eb7" stroke-width="2" marker-end="url(#arrow-rose)"></line>
+              <text x="607" y="278" fill="#a9b2bc" font-size="12" font-family="Inter, sans-serif">loss against stop-grad target</text>
+            </svg>
+          </div>
+
+          <p>Audio should first be converted to a representation that is stable enough for learning but not so compressed that it destroys structure. The simplest starting point is log-mel spectrograms:</p>
+          <div class="math-block">\[
+            x_{\text{wave}}\in\mathbb{R}^{T}
+            \rightarrow
+            S=\log\left(\epsilon+\operatorname{Mel}(|\operatorname{STFT}(x)|^2)\right)
+            \in\mathbb{R}^{F\times L}
+          \]</div>
+
+          <p>Then patch \(S\) into rectangles. If \(S\in\mathbb{R}^{80\times 300}\) and the patch size is \(8\times 10\), then there are \(10\times 30=300\) tokens. Attention cost grows as \(O(N^2D)\), so patch size is both a modeling choice and a memory choice.</p>
+
+          <h3>Audio Mask Policies</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Mask type</th>
+                <th>What it tests</th>
+                <th>Failure mode</th>
+                <th>Good first use</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Random patches</td>
+                <td>General masked-token machinery</td>
+                <td>Can be solved by local interpolation</td>
+                <td>Sanity baseline and debugging</td>
+              </tr>
+              <tr>
+                <td>Full-frequency time spans</td>
+                <td>Temporal prediction, phonetic/event continuity</td>
+                <td>Too hard if spans are long early</td>
+                <td>Speech Commands, spoken events, streaming variants</td>
+              </tr>
+              <tr>
+                <td>Frequency bands</td>
+                <td>Timbre, harmonic structure, spectral envelope</td>
+                <td>May overemphasize channel or speaker coloration</td>
+                <td>Music, environmental sound, robustness checks</td>
+              </tr>
+              <tr>
+                <td>Time-frequency rectangles</td>
+                <td>I-JEPA-like block inference in spectrogram space</td>
+                <td>Local leakage if blocks are tiny</td>
+                <td>Default research mask</td>
+              </tr>
+              <tr>
+                <td>Multi-scale blocks</td>
+                <td>Short onsets plus longer phrase/event structure</td>
+                <td>Harder to tune and compare</td>
+                <td>After the basic model is stable</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>A Clean First Objective</h3>
+          <div class="math-block">\[
+            S=\operatorname{LogMel}(x),\qquad
+            U=\operatorname{PatchEmbed}(S)
+          \]</div>
+          <div class="math-block">\[
+            z_C=E_\theta(U_C),\qquad
+            h_T=E_{\bar\theta}(U)_T,\qquad
+            \hat{h}_T=P_\phi(z_C,p_T)
+          \]</div>
+          <div class="math-block">\[
+            \mathcal{L}_{\text{audio-JEPA}}=
+            \frac{1}{|T|}\sum_{i\in T}
+            \left\|
+              \frac{\hat{h}_i}{\|\hat{h}_i\|_2+\epsilon}
+              -
+              \operatorname{sg}\left(
+                \frac{h_i}{\|h_i\|_2+\epsilon}
+              \right)
+            \right\|_2^2
+          \]</div>
+
+          <div class="note warn">
+            <strong>Leakage check.</strong>
+            The online path must not see target patch content. It may receive target position queries, but not target audio values. Visualize context and target masks for real batches before trusting loss curves.
+          </div>
+        </section>
+
+        <section id="7-four-week-curriculum">
+          <h2>7. Four-Week Curriculum</h2>
+          <p>The curriculum alternates paper reading, derivation, and implementation. Each week has a concrete artifact so the project does not become a reading list without a working system.</p>
+
+          <h3>Week 1: Foundations, SSL Taxonomy, Audio Patches</h3>
+          <p><strong>Goal:</strong> understand why JEPA predicts in representation space and build the audio-token substrate.</p>
+          <ul>
+            <li><strong>Day 1:</strong> Read LeCun's JEPA essay, I-JEPA introduction, and BYOL introduction. Write empirical risks for reconstruction, InfoNCE, and JEPA. Code synthetic sine waves, chirps, amplitude modulation, noise bursts, and mixtures.</li>
+            <li><strong>Day 2:</strong> Implement a configurable <code>LogMelFrontend</code>. Derive STFT frame count from sample rate, clip duration, window, and hop. Plot log-mel grids and check finite values.</li>
+            <li><strong>Day 3:</strong> Implement <code>Patchify2D</code>, <code>Unpatchify2D</code>, and <code>AudioPatchEmbed</code>. Compute token counts and attention cost \(O(N^2D)\).</li>
+            <li><strong>Day 4:</strong> Implement audio mask samplers: random patch, time block, frequency band, time-frequency rectangle, and multi-block. Visualize masks on log-mels.</li>
+            <li><strong>Day 5:</strong> Implement <code>TinyAudioMAE</code> and <code>TinyAudioJEPA</code>. Overfit 32 synthetic examples and inspect gradient flow.</li>
+            <li><strong>Weekend:</strong> write a short note titled "Why JEPA for audio instead of waveform reconstruction?"</li>
+          </ul>
+
+          <h3>Week 2: Encoders, Predictor, EMA Target, Collapse</h3>
+          <p><strong>Goal:</strong> build the online-target JEPA mechanism and make collapse visible.</p>
+          <ul>
+            <li><strong>Day 6:</strong> Implement <code>AudioTransformerEncoder</code>, <code>update_ema</code>, and <code>requires_grad_(False)</code> for the target encoder. Test that target parameters change by EMA but receive no gradients.</li>
+            <li><strong>Day 7:</strong> Implement an MLP predictor and a shallow Transformer predictor where target query tokens attend to context tokens.</li>
+            <li><strong>Day 8:</strong> Implement smooth L1, cosine loss, normalized MSE, embedding variance, covariance, and effective-rank diagnostics.</li>
+            <li><strong>Day 9:</strong> Implement <code>train_jepa.py</code>: log-mel, patchify, masks, online context encoding, no-grad target encoding, gather target embeddings, prediction loss, optimizer step, and EMA update.</li>
+            <li><strong>Day 10:</strong> Add a Speech Commands loader, extract frozen embeddings, and train a linear probe. Compare random encoder, mini-MAE, and mini-JEPA encoders.</li>
+            <li><strong>Weekend:</strong> train small random, MAE, and JEPA variants and compare probe accuracy, retrieval behavior, and collapse metrics.</li>
+          </ul>
+
+          <h3>Week 3: Objective Design and Research Intuition</h3>
+          <p><strong>Goal:</strong> learn which choices change representation quality, not merely pretraining loss.</p>
+          <ul>
+            <li><strong>Day 11:</strong> Compare target choices: final layer, average of last \(K\) layers, projection-head targets. Read wav2vec 2.0, HuBERT, and data2vec methods.</li>
+            <li><strong>Day 12:</strong> Ablate position information: 2D sin-cos, learned positions, no positions, and target-position queries only. Watch for geometry shortcuts.</li>
+            <li><strong>Day 13:</strong> Run masking ablations: random patch, time block, frequency band, rectangle, and multi-scale targets. Evaluate probe accuracy, retrieval recall@5, loss, collapse metrics, and throughput.</li>
+            <li><strong>Day 14:</strong> Ablate predictor capacity: linear, two-layer MLP, two-block Transformer, four-block Transformer. Too weak underfits; too strong may solve target geometry without improving the encoder.</li>
+            <li><strong>Day 15:</strong> Implement kNN retrieval and invariance tests: time shift, gain, additive noise, optional pitch shift, and time stretch.</li>
+            <li><strong>Weekend:</strong> write an ablation report selecting the final design.</li>
+          </ul>
+
+          <h3>Week 4: Final System</h3>
+          <p><strong>Goal:</strong> integrate the model into a small real audio SSL package.</p>
+          <ul>
+            <li><strong>Day 16:</strong> Freeze module boundaries: features, masking, encoder, predictor, JEPA wrapper, train CLI, evaluation CLI.</li>
+            <li><strong>Day 17:</strong> Add reproducibility: seed control, configs, checkpoint save/resume, AMP, gradient clipping, splits, TensorBoard logs, and periodic embedding extraction.</li>
+            <li><strong>Day 18:</strong> Implement final evaluation: frozen linear probe, kNN classification, retrieval report, invariance report, optional UMAP or t-SNE.</li>
+            <li><strong>Day 19:</strong> Run compact ablations: no EMA, low/high EMA, random vs block masks, MSE vs cosine, MLP vs Transformer predictor, MAE baseline.</li>
+            <li><strong>Day 20:</strong> Create final demo: train tiny model, extract embeddings, run probe, show retrieval examples, and run one ablation.</li>
+          </ul>
+        </section>
+
+        <section id="8-implementation-blueprint">
+          <h2>8. Implementation Blueprint</h2>
+          <p>Use <code>uv</code> and keep the project isolated. The website stays a static GitHub Pages page; the commands below describe the companion implementation project.</p>
+
+          <pre><code class="language-bash">cd /Users/amananand/Projects/exps
+uv init jepa-audio-ssl
+cd jepa-audio-ssl
+uv add torch torchaudio torchvision numpy scipy matplotlib librosa soundfile tqdm einops scikit-learn pandas tensorboard pytest ruff
+uv run python -c "import torch, torchaudio; print(torch.__version__, torchaudio.__version__)"</code></pre>
+
+          <p>Suggested module layout:</p>
+          <pre><code class="language-text">jepa_audio/
+  __init__.py
+  config.py
+  data/
+    synthetic.py
+    speech_commands.py
+    collate.py
+  features/
+    logmel.py
+    patchify.py
+  masking/
+    samplers.py
+    visualize.py
+  models/
+    pos_embed.py
+    encoder.py
+    predictor.py
+    jepa.py
+  losses.py
+  train.py
+  eval_probe.py
+  eval_retrieval.py
+  eval_invariance.py
+  utils/
+    ema.py
+    seed.py
+    checkpoint.py
+    metrics.py
+scripts/run_tiny_audio_jepa_demo.py
+configs/audio_jepa_tiny.yaml
+reports/ablation_summary.md</code></pre>
+
+          <h3>Training Step</h3>
+          <pre><code class="language-python">def training_step(batch):
+    online_encoder.train()
+    predictor.train()
+    target_encoder.eval()
+
+    wav = batch["waveform"]                  # [B, T]
+    mel = logmel(wav)                        # [B, F, L]
+    tokens = patch_embed(mel)                # [B, N, D]
+    context_idx, target_idx = mask_sampler(tokens)
+
+    z_context = online_encoder(tokens, visible_indices=context_idx)
+
+    with torch.no_grad():
+        h_all = target_encoder(tokens)
+        h_target = gather_tokens(h_all, target_idx)
+
+    pred = predictor(z_context, target_positions=target_idx)
+    loss = normalized_mse(pred, h_target)
+
+    optimizer.zero_grad(set_to_none=True)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(online_params, max_norm=3.0)
+    optimizer.step()
+    update_ema(target_encoder, online_encoder, momentum)
+
+    return {
+        "loss": loss.detach(),
+        "embedding_std": h_target.std(dim=(0, 1)).mean().detach(),
+    }</code></pre>
+
+          <h3>Starter Config</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Small default</th>
+                <th>Why start here</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Audio</td>
+                <td>16 kHz, mono, 1 second</td>
+                <td>Matches Speech Commands-style clips and keeps iteration cheap.</td>
+              </tr>
+              <tr>
+                <td>Frontend</td>
+                <td>80 mel bins, 25 ms window, 10 ms hop</td>
+                <td>Common speech/audio setting with reasonable time resolution.</td>
+              </tr>
+              <tr>
+                <td>Patch size</td>
+                <td>\(8\times5\) or \(8\times10\)</td>
+                <td>Small enough for local structure, large enough to reduce token count.</td>
+              </tr>
+              <tr>
+                <td>Encoder</td>
+                <td>dim 192 or 256, depth 4-6, heads 3-4</td>
+                <td>Debuggable on a laptop or small GPU.</td>
+              </tr>
+              <tr>
+                <td>Predictor</td>
+                <td>2-block Transformer predictor</td>
+                <td>Can condition target queries on context without dominating the encoder.</td>
+              </tr>
+              <tr>
+                <td>EMA</td>
+                <td>0.996 to 1.0 cosine schedule</td>
+                <td>Steady targets after early adaptation.</td>
+              </tr>
+              <tr>
+                <td>Loss</td>
+                <td>normalized MSE or cosine distance</td>
+                <td>Focuses on representation direction and reduces scale games.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="note">
+            <strong>Unit tests before long runs.</strong>
+            Test patch round-trip, mask non-overlap, target no-grad behavior, EMA movement, finite losses, and a one-batch overfit. These tests catch most wiring mistakes before they become ambiguous training curves.
+          </div>
+        </section>
+
+        <section id="9-evaluation-and-ablations">
+          <h2>9. Evaluation and Ablations</h2>
+          <p>Never trust pretraining loss alone. A model can learn to predict teacher features while the representation remains useless for the factors you care about. Evaluate geometry, transfer, retrieval, robustness, and failure cases.</p>
+
+          <h3>Metrics to Log</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Metrics</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Training</td>
+                <td>JEPA loss, LR, EMA momentum, grad norm, parameter norm, examples/sec, memory</td>
+                <td>Detect instability and compare compute budgets.</td>
+              </tr>
+              <tr>
+                <td>Prediction geometry</td>
+                <td>Prediction norm, target norm, cosine similarity, online-target distance</td>
+                <td>Catch scale drift and stale teacher behavior.</td>
+              </tr>
+              <tr>
+                <td>Collapse</td>
+                <td>Embedding std, covariance off-diagonal, effective rank, near-constant dimensions</td>
+                <td>Identify trivial or low-rank representations.</td>
+              </tr>
+              <tr>
+                <td>Downstream</td>
+                <td>Frozen linear top-1, balanced accuracy, few-shot top-1, kNN top-1</td>
+                <td>Measure transfer without fine-tuning away pretraining failures.</td>
+              </tr>
+              <tr>
+                <td>Retrieval</td>
+                <td>Recall@1/5/10, nearest-neighbor grids, confusion clusters</td>
+                <td>Inspect whether neighbors share meaningful acoustic factors.</td>
+              </tr>
+              <tr>
+                <td>Robustness</td>
+                <td>Similarity under gain, additive noise, time shift, mild pitch/time changes</td>
+                <td>Check invariances and sensitivity to nuisance factors.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Ablation Matrix</h3>
+          <p>Run ablations one axis at a time. Keep data, steps, optimizer, batch size, and evaluation fixed unless the ablation explicitly changes them.</p>
+          <ul>
+            <li><strong>Mask type:</strong> random, time span, frequency band, rectangle, multi-scale.</li>
+            <li><strong>EMA:</strong> none, 0.99, 0.996, 0.999, cosine-to-1.0.</li>
+            <li><strong>Predictor:</strong> linear, MLP, shallow Transformer, deeper Transformer.</li>
+            <li><strong>Target:</strong> final layer, average of last \(K\) layers, projected target.</li>
+            <li><strong>Loss:</strong> L1, L2, smooth L1, normalized MSE, cosine, optional VICReg-style regularization.</li>
+            <li><strong>Baseline:</strong> random encoder, AudioMAE, BYOL-A-like two-view learner, CPC/wav2vec-style contrastive learner if time allows.</li>
+          </ul>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Variant</th>
+                <th>Changed component</th>
+                <th>Pretrain loss</th>
+                <th>Probe metric</th>
+                <th>Collapse metric</th>
+                <th>Interpretation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Template row</td>
+                <td>Describe exactly one change</td>
+                <td>Fill after training</td>
+                <td>Fill after evaluation</td>
+                <td>Fill after embedding extraction</td>
+                <td>Explain loss/probe/geometry mismatch without inventing conclusions.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="10-build-our-own-jepa-style-ssl-for-audio">
+          <h2>10. Build Our Own JEPA-Style SSL for Audio</h2>
+          <p>The final model should be small but correct. The goal is not to beat Meta-scale V-JEPA. The goal is to create a research scaffold where every failure gives a specific next experiment.</p>
+
+          <h3>Minimum Version</h3>
+          <ul>
+            <li><strong>Dataset:</strong> synthetic audio first, then Speech Commands or an ESC-50 subset.</li>
+            <li><strong>Frontend:</strong> 16 kHz mono, log-mel, 80 mel bins, 25 ms window, 10 ms hop.</li>
+            <li><strong>Patches:</strong> \(8\times5\) or \(8\times10\) mel-time patches.</li>
+            <li><strong>Encoder:</strong> ViT-tiny style Transformer, dim 192 or 256, depth 4-6.</li>
+            <li><strong>Predictor:</strong> two-block Transformer predictor with target query tokens.</li>
+            <li><strong>Target:</strong> EMA copy of online encoder, initialized from online, no gradients.</li>
+            <li><strong>Loss:</strong> normalized MSE or smooth L1 over target embeddings.</li>
+          </ul>
+
+          <h3>Failure Interpretation</h3>
+          <ul>
+            <li>If loss decreases but probes do not improve, the prediction target may be too easy or too local.</li>
+            <li>If embeddings collapse, asymmetry, EMA, masking, normalization, or optimization is insufficient.</li>
+            <li>If random masks beat structured masks, your structured masks may be too hard or mismatched to the dataset.</li>
+            <li>If AudioMAE beats JEPA, your target encoder may not yet provide useful semantic targets; try more data, stronger encoder, layer averaging, or data2vec-style targets.</li>
+            <li>If emotion, speaker, or event factors are weak, evaluate those factors directly instead of relying only on command classification.</li>
+          </ul>
+
+          <h3>Scaling Order</h3>
+          <ol>
+            <li>More data: synthetic to Speech Commands to ESC-50/FSD50K slices to in-domain audio if available and ethically usable.</li>
+            <li>Better targets: EMA layer averaging, projection heads, and teacher bootstrapping experiments.</li>
+            <li>Multi-scale masks: short phonetic/onset masks, medium prosody masks, long event/phrase masks.</li>
+            <li>Factor probes: speaker, emotion, laughter/sigh, phoneme-like units, acoustic scene.</li>
+            <li>Streaming variant: causal context encoder that predicts future target embeddings under latency constraints.</li>
+          </ol>
+
+          <div class="math-block">\[
+            \text{useful audio SSL}\neq\text{lowest pretraining loss}
+          \]</div>
+          <div class="math-block">\[
+            \text{useful audio SSL}=
+            \text{representations that transfer to the audio factors you care about}
+          \]</div>
+
+          <div class="callout rose">
+            <strong>Final success criterion.</strong>
+            A credible tiny Audio-JEPA project should show stable non-collapsed embeddings, beat a random frozen encoder on at least one probe or retrieval task, and include ablations that explain when the method fails. It should not present unlabeled loss curves as representation quality.
+          </div>
+        </section>
+
+        <section id="sources-and-reading-links">
+          <h2>Sources and Reading Links</h2>
+          <p>The source list below preserves the original references from the draft. Links are included directly so the page remains useful as a static GitHub Pages artifact.</p>
+          <ul class="source-list">
+            <li>Yann LeCun, <em>A Path Towards Autonomous Machine Intelligence</em>: <a href="https://openreview.net/pdf?id=BZ5a1r-kVsf" target="_blank" rel="noopener">https://openreview.net/pdf?id=BZ5a1r-kVsf</a></li>
+            <li>I-JEPA, <em>Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</em>: <a href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener">https://arxiv.org/abs/2301.08243</a></li>
+            <li>Meta I-JEPA blog: <a href="https://ai.meta.com/blog/yann-lecun-ai-model-i-jepa/" target="_blank" rel="noopener">https://ai.meta.com/blog/yann-lecun-ai-model-i-jepa/</a></li>
+            <li>facebookresearch I-JEPA and JEPA code: <a href="https://github.com/facebookresearch/ijepa" target="_blank" rel="noopener">https://github.com/facebookresearch/ijepa</a> and <a href="https://github.com/facebookresearch/jepa" target="_blank" rel="noopener">https://github.com/facebookresearch/jepa</a></li>
+            <li>MC-JEPA: <a href="https://arxiv.org/abs/2307.12698" target="_blank" rel="noopener">https://arxiv.org/abs/2307.12698</a></li>
+            <li>V-JEPA: <a href="https://arxiv.org/abs/2404.08471" target="_blank" rel="noopener">https://arxiv.org/abs/2404.08471</a></li>
+            <li>V-JEPA 2: <a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener">https://arxiv.org/abs/2506.09985</a></li>
+            <li>CPC: <a href="https://arxiv.org/abs/1807.03748" target="_blank" rel="noopener">https://arxiv.org/abs/1807.03748</a></li>
+            <li>wav2vec: <a href="https://arxiv.org/abs/1904.05862" target="_blank" rel="noopener">https://arxiv.org/abs/1904.05862</a></li>
+            <li>wav2vec 2.0: <a href="https://arxiv.org/abs/2006.11477" target="_blank" rel="noopener">https://arxiv.org/abs/2006.11477</a></li>
+            <li>HuBERT: <a href="https://arxiv.org/abs/2106.07447" target="_blank" rel="noopener">https://arxiv.org/abs/2106.07447</a></li>
+            <li>BYOL: <a href="https://arxiv.org/abs/2006.07733" target="_blank" rel="noopener">https://arxiv.org/abs/2006.07733</a></li>
+            <li>SimSiam: <a href="https://arxiv.org/abs/2011.10566" target="_blank" rel="noopener">https://arxiv.org/abs/2011.10566</a></li>
+            <li>VICReg: <a href="https://arxiv.org/abs/2105.04906" target="_blank" rel="noopener">https://arxiv.org/abs/2105.04906</a></li>
+            <li>MAE: <a href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener">https://arxiv.org/abs/2111.06377</a></li>
+            <li>data2vec: <a href="https://arxiv.org/abs/2202.03555" target="_blank" rel="noopener">https://arxiv.org/abs/2202.03555</a></li>
+            <li>Community JEPA Wiki: <a href="https://huggingface.co/spaces/mishig/jepawiki" target="_blank" rel="noopener">https://huggingface.co/spaces/mishig/jepawiki</a></li>
+            <li>JEPA Framework docs: <a href="https://jepa.readthedocs.io/" target="_blank" rel="noopener">https://jepa.readthedocs.io/</a></li>
+          </ul>
+        </section>
+      </article>
+    </main>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.renderMathInElement) return;
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        });
+        document.documentElement.classList.add("math-ready");
+      }
+
+      if (document.readyState === "complete") {
+        renderMath();
+      } else {
+        window.addEventListener("load", renderMath);
+      }
+    })();
+  </script>
+</body>
+</html>
